@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>BrainGain — hero text animation options</title>
+
+<style>
+  @font-face{ font-family:"Fraunces"; font-style:normal; font-weight:100 900; font-display:swap; src:url("assets/fonts/fraunces.woff2") format("woff2"); }
+  @font-face{ font-family:"Inter"; font-style:normal; font-weight:100 900; font-display:swap; src:url("assets/fonts/inter.woff2") format("woff2"); }
+
+  :root{
+    --black:#000; --blue-900:#06101B; --blue-800:#0B1C2E; --blue-700:#12304A;
+    --text:#F4F2EE; --text-dim:#A9AEB6; --line:rgba(255,255,255,.14); --accent:#2CC2E3;
+    --serif:"Fraunces", Georgia, "Times New Roman", serif;
+    --sans:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --gutter:24px; --header-h:60px; --max:1240px;
+    --ease-out:cubic-bezier(.2,.7,.2,1);
+    --ease-mask:cubic-bezier(.7,0,.2,1);
+  }
+  @media (min-width:768px){ :root{ --gutter:48px; --header-h:72px; } }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--black); color:var(--text);
+    font-family:var(--sans); font-weight:300; font-size:16px; line-height:1.55;
+    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    min-height:100vh; min-height:100svh; overflow-x:hidden;
+  }
+  img{ display:block; max-width:100%; }
+  h1,p{ margin:0; }
+  a{ color:inherit; }
+  button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+
+  h1{ font-family:var(--serif); font-weight:300; letter-spacing:-.02em; font-size:clamp(44px, 12.5vw, 96px); line-height:1; }
+  .eyebrow{ font-weight:500; font-size:11px; line-height:1.4; letter-spacing:.22em; text-transform:uppercase; color:var(--accent); }
+  .sub{ color:var(--text-dim); font-size:17px; line-height:1.5; max-width:34em; }
+  .btn{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    width:100%; min-height:56px; padding:0 18px;
+    font-weight:500; font-size:12px; line-height:1.2; letter-spacing:.11em; text-transform:uppercase; text-decoration:none;
+    background:var(--accent); color:#00151A; border-radius:2px;
+  }
+  @media (min-width:768px){ .btn{ display:inline-flex; width:auto; min-width:340px; padding:0 24px; letter-spacing:.16em; } }
+
+  /* header (static here) */
+  .header{
+    position:fixed; top:0; left:0; right:0; z-index:60;
+    height:calc(var(--header-h) + env(safe-area-inset-top, 0px));
+    padding:env(safe-area-inset-top, 0px) calc(var(--gutter) - 10px) 0;
+    display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+  }
+  .icon{ width:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; }
+  .header__right{ justify-self:end; }
+  .wordmark{ font-weight:500; font-size:15px; letter-spacing:.3em; padding-left:.3em; }
+  @media (min-width:768px){ .wordmark{ font-size:17px; } }
+  .burger{ position:relative; width:22px; height:12px; display:block; }
+  .burger i{ position:absolute; left:0; width:100%; height:1.5px; background:currentColor; }
+  .burger i:first-child{ top:0; } .burger i:last-child{ bottom:0; }
+
+  /* hero: same layout as the homepage first fold */
+  .hero{ position:relative; min-height:100vh; min-height:100svh; background:var(--blue-900); overflow:hidden; }
+  .hero__pin{
+    position:absolute; inset:0;
+    background:radial-gradient(85% 48% at 50% 34%, var(--blue-700) 0%, var(--blue-900) 62%, #02060B 100%);
+  }
+  .hero__pin img{ position:absolute; left:50%; top:31%; width:112vw; height:auto; max-width:none; transform:translate(-50%,-50%); }
+  .hero__pin::after{
+    content:""; position:absolute; inset:0;
+    background:
+      linear-gradient(180deg, rgba(2,6,11,.55) 0, rgba(2,6,11,0) 18%),
+      linear-gradient(0deg, rgba(2,6,11,.96) 0, rgba(2,6,11,.75) 30%, rgba(2,6,11,0) 52%);
+  }
+  .hero__content{ position:relative; z-index:1; max-width:var(--max); margin:0 auto; padding:clamp(300px, 54svh, 560px) var(--gutter) 150px; }
+  .hero__content h1{ margin-top:14px; }
+  .hero__content .sub{ margin-top:16px; }
+  .hero__content .btn{ margin-top:32px; }
+  @media (min-width:768px){
+    .hero__pin img{ width:min(64vw, 960px); left:62%; top:46%; }
+    .hero__pin::after{
+      background:
+        linear-gradient(180deg, rgba(2,6,11,.5) 0, rgba(2,6,11,0) 18%),
+        linear-gradient(90deg, rgba(2,6,11,.85) 0, rgba(2,6,11,.4) 40%, rgba(2,6,11,0) 60%),
+        linear-gradient(0deg, rgba(2,6,11,.7) 0, rgba(2,6,11,0) 35%);
+    }
+  }
+
+  /* ============================================================
+     THE OPTIONS
+     Each is a class on .hero. "is-playing" starts it.
+     Pieces: .eyebrow, h1 (split by script), .sub, .btn
+     ============================================================ */
+  .w, .l, .ch{ display:inline-block; }
+  .mask{ display:inline-block; overflow:hidden; vertical-align:top; padding-bottom:.08em; margin-bottom:-.08em; }
+  .line{ display:block; overflow:hidden; padding-bottom:.08em; margin-bottom:-.08em; }
+  .line__in{ display:block; }
+
+  /* shared: the supporting pieces fade up after the headline */
+  @keyframes fadeUp{ from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:none; } }
+  @keyframes fadeIn{ from{ opacity:0; } to{ opacity:1; } }
+  .hero[class*="opt-"] .eyebrow,
+  .hero[class*="opt-"] .sub,
+  .hero[class*="opt-"] .btn{ opacity:0; }
+  .is-playing .eyebrow{ animation:fadeUp .8s var(--ease-out) both; animation-delay:var(--eyebrow-d, 0ms); }
+  .is-playing .sub{     animation:fadeUp .9s var(--ease-out) both; animation-delay:var(--sub-d, 600ms); }
+  .is-playing .btn{     animation:fadeUp .9s var(--ease-out) both; animation-delay:var(--btn-d, 760ms); }
+
+  /* A · Fade up, one after another */
+  .opt-a h1{ opacity:0; }
+  .opt-a.is-playing h1{ animation:fadeUp 1s var(--ease-out) both; animation-delay:120ms; }
+  .opt-a{ --sub-d:260ms; --btn-d:400ms; }
+
+  /* B · Line reveal: each line slides up from behind its own edge */
+  @keyframes lineUp{ from{ transform:translateY(110%); } to{ transform:none; } }
+  .opt-b .line__in{ transform:translateY(110%); }
+  .opt-b.is-playing .line__in{ animation:lineUp 1.1s var(--ease-mask) both; animation-delay:calc(150ms + var(--i) * 120ms); }
+  .opt-b{ --sub-d:750ms; --btn-d:900ms; }
+
+  /* C · Word by word, out of a blur */
+  @keyframes wordIn{ from{ opacity:0; filter:blur(12px); transform:translateY(.18em); } to{ opacity:1; filter:none; transform:none; } }
+  .opt-c .w{ opacity:0; }
+  .opt-c.is-playing .w{ animation:wordIn 1s var(--ease-out) both; animation-delay:calc(150ms + var(--i) * 140ms); }
+  .opt-c{ --sub-d:750ms; --btn-d:900ms; }
+
+  /* D · Letters rise one by one */
+  @keyframes charUp{ from{ transform:translateY(105%); } to{ transform:none; } }
+  .opt-d .ch{ transform:translateY(105%); }
+  .opt-d.is-playing .ch{ animation:charUp .8s var(--ease-mask) both; animation-delay:calc(120ms + var(--i) * 32ms); }
+  .opt-d{ --sub-d:850ms; --btn-d:1000ms; }
+
+  /* E · Image settles first, then the text */
+  @keyframes imgSettle{ from{ scale:1.14; filter:brightness(.35); } to{ scale:1; filter:none; } }
+  .opt-e.is-playing .hero__pin img{ animation:imgSettle 1.8s cubic-bezier(.25,.6,.2,1) both; }
+  .opt-e h1{ opacity:0; }
+  .opt-e.is-playing h1{ animation:fadeUp 1.1s var(--ease-out) both; animation-delay:900ms; }
+  .opt-e{ --eyebrow-d:780ms; --sub-d:1100ms; --btn-d:1250ms; }
+
+  @media (prefers-reduced-motion:reduce){
+    .hero *, .hero *::before{ animation:none !important; opacity:1 !important; transform:none !important; filter:none !important; }
+  }
+
+  /* ============================================================
+     OPTIONS BAR (comparison tool, not part of the design)
+     ============================================================ */
+  .lab{
+    position:fixed; z-index:80; left:50%; transform:translateX(-50%);
+    bottom:calc(12px + env(safe-area-inset-bottom, 0px));
+    width:min(380px, calc(100vw - 20px));
+    background:#F4F2EE; color:#101114; border-radius:14px; padding:12px;
+    box-shadow:0 12px 40px rgba(0,0,0,.6);
+    font-family:var(--sans); font-size:12px; line-height:1.35;
+  }
+  .lab__name{ font-weight:600; font-size:13px; }
+  .lab__desc{ margin-top:2px; color:#4E525A; min-height:2.7em; }
+  .lab__row{ margin-top:10px; display:flex; gap:8px; }
+  .seg{ flex:1; display:flex; gap:2px; background:#DFDCD5; border-radius:9px; padding:2px; }
+  .seg button{ flex:1; height:38px; border-radius:7px; font-weight:600; color:#3B3E45; }
+  .seg button[aria-pressed="true"]{ background:#101114; color:#fff; }
+  .replay{ width:44px; height:42px; border-radius:9px; background:#101114; color:#fff; display:flex; align-items:center; justify-content:center; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div><span class="icon"><span class="burger"><i></i><i></i></span></span></div>
+  <span class="wordmark">BRAINGAIN</span>
+  <div class="header__right"><span class="icon">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+  </span></div>
+</header>
+
+<section class="hero opt-a" id="hero">
+  <div class="hero__pin" aria-hidden="true"><img src="assets/dumbbells.webp" alt="" width="1400" height="817"></div>
+  <div class="hero__content">
+    <p class="eyebrow">Eyebrow text</p>
+    <h1 id="hero-title">Main Hero Text</h1>
+    <p class="sub">Sub text. One or two lines that support the main hero text.</p>
+    <a class="btn" href="#">
+      Explore Adjustable Dumbbells
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+</section>
+
+<div class="lab" role="region" aria-label="Animation options">
+  <div class="lab__name" id="lab-name"></div>
+  <div class="lab__desc" id="lab-desc"></div>
+  <div class="lab__row">
+    <div class="seg" id="seg">
+      <button type="button" data-v="a">A</button>
+      <button type="button" data-v="b">B</button>
+      <button type="button" data-v="c">C</button>
+      <button type="button" data-v="d">D</button>
+      <button type="button" data-v="e">E</button>
+    </div>
+    <button class="replay" id="replay" type="button" aria-label="Replay">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var OPTIONS = {
+    a:{ name:'A · Fade up, one after another', desc:'Label, headline, sub text and button rise into place in turn. Calm and safe; matches the fades further down the page.' },
+    b:{ name:'B · Line reveal', desc:'Each line of the headline slides up from behind an invisible edge. Editorial and premium, the Thirdspace feel.' },
+    c:{ name:'C · Word by word', desc:'Words appear one at a time out of a soft blur. Cinematic; works best with a short, punchy line.' },
+    d:{ name:'D · Letters rise', desc:'Each letter rises from behind an edge in a quick ripple. The most energetic; can feel busy on long headlines.' },
+    e:{ name:'E · Image first, then text', desc:'The dumbbells settle from close-up and dark, then the text fades in. The product gets the first second to itself.' }
+  };
+  var hero = document.getElementById('hero');
+  var h1 = document.getElementById('hero-title');
+  var original = h1.textContent.trim();
+  var current = 'a';
+
+  /* rebuild the headline in the shape each option needs */
+  function build(opt){
+    var words = original.split(/\s+/);
+    if (opt === 'c'){
+      h1.innerHTML = words.map(function(w, i){ return '<span class="w" style="--i:' + i + '">' + w + '</span>'; }).join(' ');
+    } else if (opt === 'd'){
+      var n = 0;
+      h1.innerHTML = words.map(function(w){
+        return '<span class="mask">' + w.split('').map(function(c){ return '<span class="ch" style="--i:' + (n++) + '">' + c + '</span>'; }).join('') + '</span>';
+      }).join(' ');
+    } else if (opt === 'b'){
+      /* find where the browser breaks the lines, then wrap each line */
+      h1.innerHTML = words.map(function(w){ return '<span class="w">' + w + '</span>'; }).join(' ');
+      var lines = [], top = null;
+      h1.querySelectorAll('.w').forEach(function(s){
+        if (top === null || Math.abs(s.offsetTop - top) > 4){ lines.push([]); top = s.offsetTop; }
+        lines[lines.length - 1].push(s.textContent);
+      });
+      h1.innerHTML = lines.map(function(l, i){ return '<span class="line"><span class="line__in" style="--i:' + i + '">' + l.join(' ') + '</span></span>'; }).join('');
+    } else {
+      h1.textContent = original;
+    }
+    h1.setAttribute('aria-label', original);
+  }
+
+  function play(opt){
+    current = opt;
+    hero.className = 'hero opt-' + opt;
+    build(opt);
+    void hero.offsetWidth;            /* restart the animations */
+    hero.classList.add('is-playing');
+    document.getElementById('lab-name').textContent = OPTIONS[opt].name;
+    document.getElementById('lab-desc').textContent = OPTIONS[opt].desc;
+    document.querySelectorAll('#seg button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === opt)); });
+    try { history.replaceState(null, '', '#' + opt); } catch (e) {}
+  }
+
+  document.getElementById('seg').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (b) play(b.getAttribute('data-v'));
+  });
+  document.getElementById('replay').addEventListener('click', function(){ play(current); });
+  window.addEventListener('resize', function(){ if (current === 'b') build('b'); });
+
+  var start = (location.hash || '').replace('#', '');
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function(){
+    play(OPTIONS[start] ? start : 'a');
+  });
+})();
+</script>
+</body>
+</html>
