@@ -757,10 +757,19 @@
   .swap:hover{ background:rgba(20,22,27,.06); color:var(--text); }
   @media (min-width:960px){ .swap{ margin-top:18px; } }
   .fixes{ margin-top:32px; display:grid; gap:10px; }
-  .fix{ display:grid; gap:6px; padding:18px 20px; background:var(--grey-800); border:1px solid var(--line); border-radius:6px; }
-  .fix__problem{ font-size:13px; color:var(--text-faint); text-decoration:line-through; text-decoration-thickness:1px; }
-  .fix__answer{ font-family:var(--serif); font-weight:300; font-size:22px; line-height:1.2; letter-spacing:-.01em; }
-  .fix__detail{ font-size:14px; color:var(--text-dim); }
+  /* each card: the problem on a grey strip (x), then the fix underneath (tick) */
+  .fix{ display:flex; flex-direction:column; background:var(--grey-800); border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .fix__problem{
+    display:flex; align-items:center; gap:10px; padding:14px 20px;
+    background:#E7E4E4; border-bottom:1px solid var(--line);
+    font-size:15px; font-weight:500; line-height:1.35; color:#3B3F46;
+  }
+  .fix__body{ display:grid; gap:6px; padding:18px 20px 20px; }
+  .fix__icon{ flex:none; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; }
+  .fix__icon--x{ background:rgba(20,22,27,.1); color:#5A5F66; }
+  .fix__icon--tick{ background:var(--accent); color:#fff; }
+  .fix__answer{ display:flex; align-items:center; gap:10px; font-family:var(--serif); font-weight:300; font-size:22px; line-height:1.2; letter-spacing:-.01em; }
+  .fix__detail{ font-size:14px; color:var(--text-dim); padding-left:34px; }
 
   .tryit{ margin-top:40px; padding:24px 20px 28px; background:var(--grey-800); border:1px solid var(--line); border-radius:6px; }
   .tryit__top{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; }
@@ -801,7 +810,8 @@
   @media (min-width:960px){
     .how{ padding:112px 0 120px; }
     .fixes{ grid-template-columns:repeat(3, 1fr); gap:20px; margin-top:48px; }
-    .fix{ padding:24px; }
+    .fix__problem{ padding:16px 24px; }
+    .fix__body{ padding:20px 24px 24px; }
     .how__grid{ display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:56px; align-items:center; margin-top:64px; }
     .tryit{ margin-top:0; padding:32px 32px 36px; }
     .steps{ margin-top:0; }
@@ -1146,7 +1156,7 @@
        base 50 x 23.5 cm, 3-year warranty. -->
   <section class="how theme-light sheet" data-v="b" aria-labelledby="how-title">
     <div class="how__inner">
-      <p class="eyebrow reveal">How it works</p>
+      <p class="eyebrow reveal">The problem</p>
       <!-- Mockup only: the round button swaps between two candidate titles -->
       <div class="how__titlerow reveal" style="--d:80ms">
         <h2 id="how-title" data-titles="Why home training doesn&rsquo;t stick.|Strength training works. Most home kits don&rsquo;t.">Why home training doesn&rsquo;t stick.</h2>
@@ -1158,19 +1168,25 @@
 
       <ul class="fixes">
         <li class="fix reveal">
-          <span class="fix__problem">No room for a rack</span>
-          <span class="fix__answer">One pair, two small bases</span>
-          <span class="fix__detail">About 50 &times; 47 cm of floor, side by side.</span>
+          <p class="fix__problem"><span class="fix__icon fix__icon--x"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="visually-hidden">Problem:</span></span>No room for a rack</p>
+          <div class="fix__body">
+            <p class="fix__answer"><span class="fix__icon fix__icon--tick"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="visually-hidden">Fix:</span></span>One pair, two small bases</p>
+            <p class="fix__detail">About 50 &times; 47 cm of floor, side by side.</p>
+          </div>
         </li>
         <li class="fix reveal" style="--d:100ms">
-          <span class="fix__problem">Too slow to change weights</span>
-          <span class="fix__answer">Twist the dial</span>
-          <span class="fix__detail">A new weight in about a second, between sets.</span>
+          <p class="fix__problem"><span class="fix__icon fix__icon--x"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="visually-hidden">Problem:</span></span>Too slow to change weights</p>
+          <div class="fix__body">
+            <p class="fix__answer"><span class="fix__icon fix__icon--tick"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="visually-hidden">Fix:</span></span>Twist the dial</p>
+            <p class="fix__detail">A new weight in about a second, between sets.</p>
+          </div>
         </li>
         <li class="fix reveal" style="--d:200ms">
-          <span class="fix__problem">Outgrown in a few months</span>
-          <span class="fix__answer">4 to 41.5 kg each</span>
-          <span class="fix__detail">26 settings in 1.5 kg steps. Does the job of 26 pairs.</span>
+          <p class="fix__problem"><span class="fix__icon fix__icon--x"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="visually-hidden">Problem:</span></span>Outgrown in a few months</p>
+          <div class="fix__body">
+            <p class="fix__answer"><span class="fix__icon fix__icon--tick"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="visually-hidden">Fix:</span></span>4 to 41.5 kg each</p>
+            <p class="fix__detail">26 settings in 1.5 kg steps. Does the job of 26 pairs.</p>
+          </div>
         </li>
       </ul>
 
